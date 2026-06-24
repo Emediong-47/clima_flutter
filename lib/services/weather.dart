@@ -1,4 +1,38 @@
+import 'package:clima_flutter/services/location.dart';
+import 'package:clima_flutter/services/networking.dart';
+
+const String apiKey = '7574c4539d95a77ced8b217fd019b2ca';
+
 class WeatherModel {
+  Future<dynamic> getCityWeather(String cityName) async {
+    NetworkHelper networkHelper = NetworkHelper(
+      url: Uri.https('api.openweathermap.org', '/data/2.5/weather', {
+        'q': cityName,
+        'appid': apiKey,
+        'units': 'metric',
+      }),
+    );
+    var weatherData = await networkHelper.getData();
+    return weatherData;
+  }
+
+  Future<dynamic> getLocationWeather() async {
+    final Location location = Location();
+    await location.getCurrentLocation();
+
+    final networkHelper = NetworkHelper(
+      url: Uri.https('api.openweathermap.org', '/data/2.5/weather', {
+        'lat': '${location.longitude}',
+        'lon': '${location.longitude}',
+        'appid': apiKey,
+        'units': 'metric',
+      }),
+    );
+
+    var weatherData = await networkHelper.getData();
+    return weatherData;
+  }
+
   String getWeatherIcon(int condition) {
     if (condition < 300) {
       return '🌩';
